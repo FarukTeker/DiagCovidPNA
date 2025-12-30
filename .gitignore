@@ -1,0 +1,22 @@
+# System files
+.DS_Store
+__pycache__/
+*.pyc
+
+# Environment
+venv/
+.env
+
+# Data
+Dataset/
+
+# Outputs and Logs
+outputs/
+experiments/
+*.log
+*.h5
+*.csv
+
+# Editors
+.vscode/
+.idea/
