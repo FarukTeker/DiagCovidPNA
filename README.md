@@ -8,6 +8,16 @@ A deep learning system to diagnose COVID-19, Bacterial Pneumonia, and Viral Pneu
 
 ---
 
+> [!IMPORTANT]
+> **Proje Hakkında / About Project**
+> 
+> Bu proje, akademik bir çalışma (Final Projesi) kapsamında **DiagCovidPNA** makalesindeki yöntemlerin *reprodüksiyonu (tekrar uygulaması)* olarak geliştirilmiştir. Kodlar tarafımca yazılmış olsa da, temel metodoloji ve mimari ilgili makaleye aittir.
+>
+> **Veri Seti Uyarısı / Dataset Warning**:
+> Proje içerisinde kullanılan veri setleri (COVID-19, Pnömoni vb.) lisans ve boyut kısıtlamaları nedeniyle bu depoya (repository) **DAHİL EDİLMEMİŞTİR**. Kodları çalıştırmak için kendi veri setinizi `Dataset/` klasörüne eklemeniz gerekmektedir.
+>
+> This project is an academic reproduction of the methods described in the **DiagCovidPNA** paper. The dataset is excluded due to privacy/license reasons.
+
 ## 📋 Table of Contents
 
 - [Overview](#overview)
