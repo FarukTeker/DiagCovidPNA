@@ -16,13 +16,13 @@ class TrainingConfig:
     model_name: str = 'diagcovidpna_4class'
     base_architecture: str = 'xception'
     num_classes: int = 4
-    input_size: tuple = (299, 299, 3)
+    input_size: tuple = (150, 150, 3)  # Paper specification: 150×150
     
     # Training hyperparameters
-    batch_size: int = 32
-    fine_tune_batch_size: int = 16  # Reduced batch size for fine-tuning (Paper Scenario 2)
+    batch_size: int = 16  # Paper specification
+    fine_tune_batch_size: int = 16  # Paper specification
     epochs: int = 100
-    initial_learning_rate: float = 0.0003
+    initial_learning_rate: float = 0.00003  # Paper specification: 3e-5
     fine_tune_learning_rate: float = 0.00003
     optimizer: str = 'adam'
     loss: str = 'categorical_crossentropy'

@@ -85,7 +85,8 @@ def train_4class(args):
     logger.info("\nBuilding 4-class model...")
     model, model_builder = create_4class_model(
         architecture=args.architecture,
-        learning_rate=config.initial_learning_rate
+        learning_rate=config.initial_learning_rate,
+        input_shape=config.input_size
     )
     
     # Display model info
@@ -152,7 +153,8 @@ def train_hybrid(args):
     logger.info("\nBuilding 3-class model...")
     model_3class, builder_3class = create_3class_model(
         architecture=args.architecture,
-        learning_rate=config_3class.initial_learning_rate
+        learning_rate=config_3class.initial_learning_rate,
+        input_shape=config_3class.input_size
     )
     
     # Train 3-class model
@@ -203,7 +205,8 @@ def train_hybrid(args):
     logger.info("\nBuilding 2-class model...")
     model_2class, builder_2class = create_2class_model(
         architecture=args.architecture,
-        learning_rate=config_2class.initial_learning_rate
+        learning_rate=config_2class.initial_learning_rate,
+        input_shape=config_2class.input_size
     )
     
     # Train 2-class model

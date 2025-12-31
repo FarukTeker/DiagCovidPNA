@@ -218,9 +218,11 @@ class DatasetManager:
                 width_shift_range=0.1,
                 height_shift_range=0.1,
                 shear_range=0.1,
-                zoom_range=0.1,
+                zoom_range=0.15,  # Paper: 0-15% (Table 1)
                 horizontal_flip=True,
-                fill_mode='nearest'
+                brightness_range=(0.8, 1.2),  # Contrast augmentation (Algorithm 1)
+                fill_mode='constant',  # Paper: fill with fixed value
+                cval=0  # Fill value for constant mode
             )
         else:
             datagen = ImageDataGenerator(rescale=1./255)

@@ -67,19 +67,21 @@ class DiagCovidPNA3Class:
         return self.model_builder
 
 
-def create_3class_model(architecture='xception', learning_rate=0.0001):
+def create_3class_model(architecture='xception', learning_rate=0.0001, input_shape=(150, 150, 3)):
     """
     Factory function to create 3-class model.
     
     Args:
         architecture (str): Model architecture
         learning_rate (float): Learning rate
+        input_shape (tuple): Input image shape
     
     Returns:
         tuple: (model, model_builder)
     """
     diagcovid_3class = DiagCovidPNA3Class(
         base_architecture=architecture,
+        input_shape=input_shape,
         learning_rate=learning_rate
     )
     model = diagcovid_3class.build(trainable_base=False)

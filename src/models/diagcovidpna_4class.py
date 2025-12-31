@@ -65,19 +65,21 @@ class DiagCovidPNA4Class:
         return self.model_builder
 
 
-def create_4class_model(architecture='xception', learning_rate=0.0001):
+def create_4class_model(architecture='xception', learning_rate=0.0001, input_shape=(150, 150, 3)):
     """
     Factory function to create 4-class model.
     
     Args:
         architecture (str): Model architecture
         learning_rate (float): Learning rate
+        input_shape (tuple): Input image shape
     
     Returns:
         tuple: (model, model_builder)
     """
     diagcovid = DiagCovidPNA4Class(
         base_architecture=architecture,
+        input_shape=input_shape,
         learning_rate=learning_rate
     )
     model = diagcovid.build(trainable_base=False)

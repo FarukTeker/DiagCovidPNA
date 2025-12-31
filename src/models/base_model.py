@@ -6,7 +6,7 @@ Supports Xception and Inception-v3 architectures.
 import tensorflow as tf
 from tensorflow.keras.models import Model
 from tensorflow.keras.layers import (
-    Dense, Dropout, GlobalAveragePooling2D, Input
+    Dense, Dropout, GlobalAveragePooling2D, Input, BatchNormalization
 )
 from tensorflow.keras.applications import Xception, InceptionV3
 from tensorflow.keras.optimizers import Adam
@@ -73,24 +73,27 @@ class BaseTransferModel:
         # Freeze or unfreeze base model
         self.base_model.trainable = self.trainable_base
         
-        # Add custom classification head (Deep stack as per paper)
+        # Add custom classification head (Deep stack as per paper Table 2)
         x = self.base_model.output
         x = GlobalAveragePooling2D(name='global_avg_pool')(x)
         
-        # Dense Block 1
-        x = Dense(2048, activation='relu', name='fc_2048')(x)
+        # Batch Normalization 1 (after GAP, before first Dense)
+        x = BatchNormalization(name='bn_1')(x)  # 8192 params for 2048 features
         x = Dropout(self.dropout_rate, name='dropout_1')(x)
         
         # Dense Block 2
-        x = Dense(1024, activation='relu', name='fc_1024')(x)
+        x = Dense(1024, activation='relu', name='fc_1024')(x)  # 2,098,176 params
+        x = BatchNormalization(name='bn_2')(x)  # 4096 params
         x = Dropout(self.dropout_rate, name='dropout_2')(x)
         
         # Dense Block 3
-        x = Dense(512, activation='relu', name='fc_512')(x)
+        x = Dense(512, activation='relu', name='fc_512')(x)  # 524,800 params
+        x = BatchNormalization(name='bn_3')(x)  # 2048 params
         x = Dropout(self.dropout_rate, name='dropout_3')(x)
         
         # Dense Block 4
-        x = Dense(256, activation='relu', name='fc_256')(x)
+        x = Dense(256, activation='relu', name='fc_256')(x)  # 131,328 params
+        x = BatchNormalization(name='bn_4')(x)  # 1024 params
         x = Dropout(self.dropout_rate, name='dropout_4')(x)
         
         # Output Layer
