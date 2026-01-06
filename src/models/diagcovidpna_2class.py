@@ -20,8 +20,8 @@ class DiagCovidPNA2Class:
     def __init__(
         self,
         base_architecture='xception',
-        input_shape=(299, 299, 3),
-        learning_rate=0.0001
+        input_shape=(150, 150, 3),
+        learning_rate=0.0003
     ):
         """
         Initialize 2-class model.
@@ -68,7 +68,7 @@ class DiagCovidPNA2Class:
         return self.model_builder
 
 
-def create_2class_model(architecture='xception', learning_rate=0.0001, input_shape=(150, 150, 3)):
+def create_2class_model(architecture='xception', learning_rate=0.0003, input_shape=(150, 150, 3)):
     """
     Factory function to create 2-class model.
     

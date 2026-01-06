@@ -217,34 +217,33 @@ class HybridEvaluator:
         """
         # Stage 1 prediction
         p1 = self.model_3class.predict(image, verbose=0)[0]
-        # p1 is [prob_normal, prob_covid, prob_pneumonia]
+        # p1 indices: 0=Covid-19, 1=Normal, 2=Pneumonia (from flow_from_dataframe alphabetical order)
         
         pred_stage1 = np.argmax(p1)
         
         final_probs = np.zeros(4)
-        final_probs[0] = p1[0] # Normal
-        final_probs[1] = p1[1] # Covid
+        # Map 3-class to 4-class indices (ALPHABETICAL for Generator):
+        # 0: Bacterial Pneumonia
+        # 1: COVID-19
+        # 2: Normal
+        # 3: Viral Pneumonia
         
-        if pred_stage1 != 2: # Not Pneumonia
-            # Normalize probabilities excluding pneumonia (which is split later) ??? 
-            # Actually, standard approach: Just take Stage 1 probs for Normal/Covid.
-            # For 4-class output sum=1, we might need to adjust, but for accuracy argmax is enough.
-            
-            # Simple approach: If stage 1 says Normal or Covid, we stop.
-            return pred_stage1, final_probs
+        final_probs[1] = p1[0]  # Covid-19 (index 1)
+        final_probs[2] = p1[1]  # Normal (index 2)
         
-        else: # Pneumonia detected
+        # If prediction is Normal (index 1 in 3-class)
+        if pred_stage1 == 1:
+            return 2, final_probs  # Return Normal (index 2)
+        
+        # If prediction is Covid (index 0 in 3-class)
+        elif pred_stage1 == 0:
+            return 1, final_probs  # Return Covid (index 1)
+        
+        # If prediction is Pneumonia (index 2 in 3-class)
+        else:  # pred_stage1 == 2
             # Stage 2 prediction
             p2 = self.model_2class.predict(image, verbose=0)[0]
-            # p2 is [prob_bacterial, prob_viral] (assuming 2-class model output order)
-            # Need to verify assumption: DatasetManager class indices for 2-class mode:
-            # Bacterial(2) -> 0?, Viral(3) -> 1?
-            # We need to be careful with indices.
-            # In 3-class mode: Normal(0), Covid(1), Pneumonia(2)
-            # In 2-class mode: Bacterial(0), Viral(1) (if we re-map classes 2,3 to 0,1)
-            # If DatasetManager preserves original indices, it might be sparse.
-            # But keras flow_from_dataframe usually maps to 0..N-1 based on sort order.
-            # Bacterial < Viral, so Bacterial->0, Viral->1 usually.
+            # p2 indices: 0=Bacterial, 1=Viral (alphabetical order)
             
             prob_bacterial = p2[0]
             prob_viral = p2[1]
@@ -252,13 +251,13 @@ class HybridEvaluator:
             # Weighted by stage 1 pneumonia probability
             pneumonia_prob = p1[2]
             
-            final_probs[2] = pneumonia_prob * prob_bacterial # Bacterial
-            final_probs[3] = pneumonia_prob * prob_viral     # Viral
+            final_probs[0] = pneumonia_prob * prob_bacterial  # Bacterial (index 0)
+            final_probs[3] = pneumonia_prob * prob_viral      # Viral (index 3)
             
             if prob_bacterial > prob_viral:
-                return 2, final_probs # Bacterial
+                return 0, final_probs  # Bacterial (index 0)
             else:
-                return 3, final_probs # Viral
+                return 3, final_probs  # Viral (index 3)
 
     def evaluate(self, test_data_gen, verbose=1):
         """

@@ -27,9 +27,19 @@ class GradCAM:
         # Find last convolutional layer if not specified
         if layer_name is None:
             for layer in reversed(model.layers):
-                if len(layer.output_shape) == 4:  # Conv layer has 4D output
+                # Check if layer has output_shape attribute and it's 4D (Conv layer)
+                if hasattr(layer, 'output_shape'):
+                    output_shape = layer.output_shape
+                    if isinstance(output_shape, tuple) and len(output_shape) == 4:
+                        layer_name = layer.name
+                        break
+                # Alternative: check layer type
+                elif 'conv' in layer.__class__.__name__.lower():
                     layer_name = layer.name
                     break
+        
+        if layer_name is None:
+            raise ValueError("Could not find a convolutional layer in the model")
         
         self.layer_name = layer_name
         print(f"Using layer: {layer_name} for Grad-CAM")

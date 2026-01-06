@@ -185,7 +185,7 @@ class ModelTrainer:
         model_builder.freeze_base()
         model_builder.compile_model(learning_rate=self.config.initial_learning_rate)
         
-        # Temporary config for phase 1
+        # Temporary config for phase 1  
         phase1_epochs = self.config.freeze_epochs
         original_epochs = self.config.epochs
         self.config.epochs = phase1_epochs

@@ -72,7 +72,7 @@ def generate_figure_11(history_path, save_path='outputs/plots/figure_11.png'):
         title="Figure 11: DiagCovidPNA 4-Class Model Training"
     )
     
-    plt.show()
+    plt.close(fig)
     return fig
 
 
@@ -141,7 +141,7 @@ def generate_figure_13(
         plt.savefig(save_path, dpi=300, bbox_inches='tight')
         print(f"Figure 13 saved to: {save_path}")
     
-    plt.show()
+    plt.close(fig)
     return fig
 
 

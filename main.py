@@ -46,6 +46,14 @@ def setup_environment(seed=42):
     # Setup main logger
     logger = setup_logger('DiagCovidPNA', f'{EXPERIMENTS_DIR}/main.log')
     
+    # Log GPU info
+    import tensorflow as tf
+    gpus = tf.config.list_physical_devices('GPU')
+    logger.info(f"TensorFlow Version: {tf.__version__}")
+    logger.info(f"Available GPUs: {len(gpus)}")
+    for gpu in gpus:
+        logger.info(f"  Device: {gpu}")
+        
     return logger
 
 
@@ -237,12 +245,17 @@ def evaluate_models(args):
     from tensorflow.keras.models import load_model
     from src.evaluation.evaluator import ModelEvaluator, HybridEvaluator, print_results, save_results
     
-    # Load test data
-    logger.info("\nLoading test dataset...")
-    dm = DatasetManager(DATASET_ROOT, batch_size=args.batch_size, seed=args.seed)
-    test_gen = dm.get_data_generator('test', augmentation=False, shuffle=False)
+    # Load test data for 4-class (150x150) - Confirmed best model is 150x150
+    logger.info("\nLoading test dataset for 4-class model...")
+    dm_4class = DatasetManager(DATASET_ROOT, image_size=(150, 150), batch_size=args.batch_size, seed=args.seed)
+    test_gen_4class = dm_4class.get_data_generator('test', augmentation=False, shuffle=False)
     
-    if test_gen is None:
+    # Load test data for Hybrid (150x150) - PAPER COMPLIANT
+    logger.info("\nLoading test dataset for Hybrid model...")
+    dm_hybrid = DatasetManager(DATASET_ROOT, image_size=(150, 150), batch_size=args.batch_size, seed=args.seed)
+    test_gen_hybrid = dm_hybrid.get_data_generator('test', augmentation=False, shuffle=False)
+    
+    if test_gen_4class is None or test_gen_hybrid is None:
         logger.error("Test generator could not be created. Check dataset path.")
         return
 
@@ -252,9 +265,9 @@ def evaluate_models(args):
         logger.info(f"\nEvaluating 4-class model from: {model_4class_path}")
         try:
             model_4class = load_model(model_4class_path)
-            evaluator_4class = ModelEvaluator(model_4class, dm.class_names)
+            evaluator_4class = ModelEvaluator(model_4class, dm_4class.class_names)
             
-            metrics_4class = evaluator_4class.evaluate(test_gen)
+            metrics_4class = evaluator_4class.evaluate(test_gen_4class)
             
             print_results(metrics_4class, "4-Class Model Results (Table 5)")
             save_results(metrics_4class, f'{OUTPUT_DIR}/tables/table5_4class_results.csv', "4-Class Model Results")
@@ -281,7 +294,7 @@ def evaluate_models(args):
             # which is handled inside HybridEvaluator class
             hybrid_evaluator = HybridEvaluator(model_3class, model_2class)
             
-            metrics_hybrid = hybrid_evaluator.evaluate(test_gen)
+            metrics_hybrid = hybrid_evaluator.evaluate(test_gen_hybrid)
             
             print_results(metrics_hybrid, "Hybrid Model Results (Table 6)")
             save_results(metrics_hybrid, f'{OUTPUT_DIR}/tables/table6_hybrid_results.csv', "Hybrid Model Results")

@@ -22,8 +22,8 @@ class TrainingConfig:
     batch_size: int = 16  # Paper specification
     fine_tune_batch_size: int = 16  # Paper specification
     epochs: int = 100
-    initial_learning_rate: float = 0.00003  # Paper specification: 3e-5
-    fine_tune_learning_rate: float = 0.00003
+    initial_learning_rate: float = 0.0003  # Paper specification: 3e-4 (0.0003)
+    fine_tune_learning_rate: float = 0.0003
     optimizer: str = 'adam'
     loss: str = 'categorical_crossentropy'
     
@@ -33,14 +33,14 @@ class TrainingConfig:
     fine_tune_epochs: int = 150  # Epochs for fine-tuning
     fine_tune_layers: int = 20  # Number of layers to unfreeze
     
-    # Data augmentation
+    # Data augmentation - PAPER COMPLIANT (Table 1)
     use_augmentation: bool = True
-    rotation_range: int = 15
-    width_shift_range: float = 0.1
-    height_shift_range: float = 0.1
-    zoom_range: float = 0.1
+    rotation_range: int = 0  # NOT in paper
+    width_shift_range: float = 0.10  # PAPER: 0.10
+    height_shift_range: float = 0.10  # PAPER: 0.10
+    zoom_range: float = 0.15  # PAPER: 0.0-0.15
     horizontal_flip: bool = True
-    brightness_range: tuple = (0.8, 1.2)
+    brightness_range: tuple = (0.8, 1.2)  # PAPER: contrast 1.0-1.5
     
     # Callbacks
     early_stopping_patience: int = 15
@@ -115,19 +115,75 @@ def get_4class_config():
 
 
 def get_3class_config():
-    """Get configuration for 3-class model (Stage 1)."""
-    return TrainingConfig(
+    """Get configuration for 3-class model (Stage 1) - PAPER COMPLIANT."""
+    config = TrainingConfig(
         model_name='diagcovidpna_3class',
-        num_classes=3
+        num_classes=3,
+        input_size=(150, 150, 3),  # PAPER: 150x150
+        
+        # PAPER SPECS - Hybrid DiagCovidPNA
+        batch_size=16,  # PAPER: 16 (not 32!)
+        fine_tune_batch_size=16,
+        epochs=150,  # PAPER: 150
+        freeze_epochs=150,  # Train all 150 epochs in freeze phase
+        fine_tune_epochs=0,  # No fine-tuning phase (paper doesn't mention it)
+        
+        # PAPER LEARNING RATE
+        initial_learning_rate=0.0003,  # PAPER: 0.0003 (exact!)
+        fine_tune_learning_rate=0.0003,
+        
+        # PAPER AUGMENTATION (Table 1)
+        rotation_range=0,  # NOT in paper
+        width_shift_range=0.10,  # PAPER: 0.10
+        height_shift_range=0.10,  # PAPER: 0.10
+        zoom_range=0.15,  # PAPER: 0.0-0.15
+        horizontal_flip=True,
+        brightness_range=(0.8, 1.2),  # PAPER: contrast 1.0-1.5 equivalent
+        
+        # Callbacks
+        early_stopping_patience=20,
+        reduce_lr_patience=12,
     )
+    return config
 
 
 def get_2class_config():
-    """Get configuration for 2-class model (Stage 2)."""
-    return TrainingConfig(
+    """Get configuration for 2-class model (Stage 2) - INCREASED PATIENCE."""
+    config = TrainingConfig(
         model_name='diagcovidpna_2class',
-        num_classes=2
+        num_classes=2,
+        input_size=(150, 150, 3),  # PAPER: 150x150
+        
+        # PAPER SPECS - Hybrid DiagCovidPNA
+        batch_size=16,  # PAPER: 16
+        fine_tune_batch_size=16,
+        epochs=300,  # INCREASED from 150 to allow longer training
+        
+        # FINE-TUNING STRATEGY
+        freeze_epochs=1,
+        fine_tune_epochs=100, # INCREASED from 50
+        
+        # PAPER LEARNING RATE with Fine-tuning
+        initial_learning_rate=0.0003,
+        fine_tune_learning_rate=1e-5,
+        
+        # Fine-tuning depth
+        use_fine_tuning=True,
+        fine_tune_layers=30,
+        
+        # PAPER AUGMENTATION
+        rotation_range=0,
+        width_shift_range=0.10,
+        height_shift_range=0.10,
+        zoom_range=0.15,
+        horizontal_flip=True,
+        brightness_range=(0.8, 1.2),
+        
+        # Callbacks - PREVENT EARLY STOPPING
+        early_stopping_patience=100, # INCREASED from 20 to 100
+        reduce_lr_patience=20,       # INCREASED from 12
     )
+    return config
 
 
 if __name__ == '__main__':

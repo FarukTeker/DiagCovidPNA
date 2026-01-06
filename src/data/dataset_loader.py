@@ -27,7 +27,7 @@ class CovidPneumoniaDataset:
         'Viral Pneumonia': 3
     }
     
-    def __init__(self, dataset_root, image_size=(299, 299)):
+    def __init__(self, dataset_root, image_size=(150, 150)):
         """
         Initialize dataset.
         
@@ -137,7 +137,7 @@ class DatasetManager:
     Supports 4-class, 3-class (Hybrid Stage 1), and 2-class (Hybrid Stage 2) modes.
     """
     
-    def __init__(self, dataset_root, image_size=(299, 299), batch_size=32, seed=42, mode='4class'):
+    def __init__(self, dataset_root, image_size=(150, 150), batch_size=32, seed=42, mode='4class'):
         """
         Initialize DatasetManager.
         
@@ -210,22 +210,23 @@ class DatasetManager:
             print(f"Warning: No samples found for split {split} in mode {self.mode}")
             return None
 
-        # Augmentation
+        # Augmentation - PAPER COMPLIANT (Section 3.2.2 & 3.3)
+        # Min-Max normalization [0, 1] as specified in paper
         if augmentation and split == 'train':
             datagen = ImageDataGenerator(
-                rescale=1./255,
-                rotation_range=15,
-                width_shift_range=0.1,
-                height_shift_range=0.1,
-                shear_range=0.1,
-                zoom_range=0.15,  # Paper: 0-15% (Table 1)
+                rescale=1./255,  # Min-Max normalization to [0, 1]
+                rotation_range=0,  # NOT in paper
+                width_shift_range=0.10,  # PAPER: ±10% translation
+                height_shift_range=0.10,  # PAPER: ±10% translation
+                shear_range=0,  # NOT in paper
+                zoom_range=0.15,  # PAPER: 0-15% zoom
                 horizontal_flip=True,
-                brightness_range=(0.8, 1.2),  # Contrast augmentation (Algorithm 1)
-                fill_mode='constant',  # Paper: fill with fixed value
-                cval=0  # Fill value for constant mode
+                brightness_range=(0.1, 1.5),  # PAPER: 0.1-1.5x contrast
+                fill_mode='constant',
+                cval=0
             )
         else:
-            datagen = ImageDataGenerator(rescale=1./255)
+            datagen = ImageDataGenerator(rescale=1./255)  # Min-Max normalization
 
         # Create generator
         generator = datagen.flow_from_dataframe(
@@ -278,6 +279,17 @@ class DatasetManager:
         if self.mode == '3class': return 3
         if self.mode == '2class': return 2
         return 4
+    
+    @property
+    def class_names(self):
+        """Return class names based on current mode."""
+        if self.mode == '4class':
+            return ['Normal', 'COVID-19', 'Bacterial Pneumonia', 'Viral Pneumonia']
+        elif self.mode == '3class':
+            return ['Normal', 'COVID-19', 'Pneumonia']
+        elif self.mode == '2class':
+            return ['Bacterial Pneumonia', 'Viral Pneumonia']
+        return ['Normal', 'COVID-19', 'Bacterial Pneumonia', 'Viral Pneumonia']
 
 
 if __name__ == '__main__':
